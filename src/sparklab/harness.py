@@ -68,8 +68,11 @@ def noop(df: DataFrame) -> None:
     df.write.format("noop").mode("overwrite").save()
 
 
+ARROW_ERROR: list[str] = []
+
+
 def arrow_available(spark: SparkSession) -> bool:
-    """Pandas UDFs need Arrow in the JVM; Spark 3.5's Arrow does not run on Java 21+."""
+    """Pandas UDFs need Arrow in the JVM; Spark 3.5's Arrow does not run on Java 21+. The reason is kept."""
     try:
         import pandas as pd
         from pyspark.sql.functions import pandas_udf
@@ -81,7 +84,8 @@ def arrow_available(spark: SparkSession) -> bool:
 
         spark.range(3).select(plus_one("id")).collect()
         return True
-    except Exception:
+    except Exception as e:
+        ARROW_ERROR.append(f"{type(e).__name__}: {str(e).strip().splitlines()[0][:300]}")
         return False
 
 

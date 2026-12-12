@@ -34,7 +34,7 @@ def main(argv: list[str] | None = None) -> None:
 
     from .data import SCALES
     from .experiments import ALL, write_base_tables
-    from .harness import Context, arrow_available, run_experiment
+    from .harness import ARROW_ERROR, Context, arrow_available, run_experiment
     from .spark import lab_session
 
     os.environ.setdefault("TZ", "UTC")
@@ -55,6 +55,8 @@ def main(argv: list[str] | None = None) -> None:
         "repeat": args.repeat,
         "arrow": ctx.arrow_ok,
     }
+    if ARROW_ERROR:
+        env["arrow_error"] = ARROW_ERROR[0]
     print(f"environment: {env}")
     print(f"writing base tables to {work} ...")
     write_base_tables(ctx)
