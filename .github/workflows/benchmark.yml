@@ -1,0 +1,39 @@
+name: benchmark
+
+# Run by hand: Actions -> benchmark -> Run workflow. Results are uploaded as an artifact.
+on:
+  workflow_dispatch:
+    inputs:
+      scale:
+        description: tiny, small or medium
+        default: medium
+      repeat:
+        description: timed runs per variant (after one warm-up)
+        default: "3"
+
+jobs:
+  benchmark:
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "17"
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Install
+        run: pip install -e .
+      - name: Run experiments
+        env:
+          SPARKLAB_DRIVER_MEMORY: 10g
+          TZ: UTC
+        run: |
+          export SPARKLAB_MACHINE="GitHub Actions ubuntu-latest, $(nproc) vCPU, $(free -g | awk '/Mem:/{print $2}') GB RAM"
+          sparklab run --scale "${{ inputs.scale }}" --repeat "${{ inputs.repeat }}" --out results
+      - uses: actions/upload-artifact@v4
+        with:
+          name: benchmark-results-${{ inputs.scale }}
+          path: results/
