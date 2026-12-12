@@ -33,6 +33,11 @@ jobs:
         run: |
           export SPARKLAB_MACHINE="GitHub Actions ubuntu-latest, $(nproc) vCPU, $(free -g | awk '/Mem:/{print $2}') GB RAM"
           sparklab run --scale "${{ inputs.scale }}" --repeat "${{ inputs.repeat }}" --out results
+      - name: Print results (RESULTS.md and charts can be rebuilt from this with `sparklab report`)
+        run: |
+          echo "----- BEGIN results.json -----"
+          cat results/results.json
+          echo "----- END results.json -----"
       - uses: actions/upload-artifact@v4
         with:
           name: benchmark-results-${{ inputs.scale }}
