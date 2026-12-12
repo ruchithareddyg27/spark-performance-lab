@@ -37,12 +37,16 @@ def markdown(results: dict) -> str:
     for key, rows in by_exp.items():
         exp = EXPERIMENTS[key]
         out += [f"## {exp.title}", "", exp.question, ""]
-        base = rows[0]["median_s"]
+        # Speed-up is within a group: variants named "Group: option" are compared to that group's first row.
+        group_base: dict[str, float] = {}
+        for r in rows:
+            if not r["skipped"]:
+                group_base.setdefault(r["variant"].split(":")[0] if ":" in r["variant"] else "", r["median_s"])
         check_names = list(rows[0]["checks"])
         header = [
             "Variant",
             "Median time",
-            "vs first",
+            "Speed-up",
             "Tasks",
             "Shuffle MB",
             "Input MB",
@@ -56,6 +60,7 @@ def markdown(results: dict) -> str:
             if r["skipped"]:
                 out.append(f"| {r['variant']} | skipped: {r['skipped']} |" + " |" * (len(header) - 2))
                 continue
+            base = group_base[r["variant"].split(":")[0] if ":" in r["variant"] else ""]
             speed = f"{base / r['median_s']:.1f}x" if base and r["median_s"] else "–"
             cells = [
                 r["variant"],

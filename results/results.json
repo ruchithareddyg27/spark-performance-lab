@@ -1,0 +1,445 @@
+{
+  "environment": {
+    "machine": "GitHub Actions ubuntu-latest, 4 vCPU, 15 GB RAM",
+    "spark": "3.5.10",
+    "java": "17.0.21.1",
+    "python": "3.12.16",
+    "scale": "medium",
+    "lines": 10000000,
+    "repeat": 3,
+    "arrow": true
+  },
+  "variants": [
+    {
+      "experiment": "skew_join",
+      "variant": "AQE off (baseline)",
+      "median_s": 3.115,
+      "runs_s": [
+        4.177,
+        3.115,
+        3.03
+      ],
+      "tasks": 410,
+      "shuffle_mb": 93.1,
+      "input_mb": 40.0,
+      "spill_mb": 0.0,
+      "skew_ratio": 44.4,
+      "bytes_skew_ratio": 66.2,
+      "heaviest_stage_tasks": 200,
+      "checks": {
+        "aqe_split_skewed_partitions": false
+      },
+      "skipped": null
+    },
+    {
+      "experiment": "skew_join",
+      "variant": "AQE skew-join handling",
+      "median_s": 2.083,
+      "runs_s": [
+        2.118,
+        2.083,
+        2.022
+      ],
+      "tasks": 19,
+      "shuffle_mb": 93.0,
+      "input_mb": 40.0,
+      "spill_mb": 0.0,
+      "skew_ratio": 1.2,
+      "bytes_skew_ratio": 1.0,
+      "heaviest_stage_tasks": 8,
+      "checks": {
+        "aqe_split_skewed_partitions": true
+      },
+      "skipped": null
+    },
+    {
+      "experiment": "skew_join",
+      "variant": "Salting x16 (AQE off)",
+      "median_s": 3.722,
+      "runs_s": [
+        3.776,
+        3.722,
+        3.444
+      ],
+      "tasks": 410,
+      "shuffle_mb": 124.3,
+      "input_mb": 39.9,
+      "spill_mb": 0.0,
+      "skew_ratio": 4.8,
+      "bytes_skew_ratio": 4.2,
+      "heaviest_stage_tasks": 200,
+      "checks": {
+        "aqe_split_skewed_partitions": false
+      },
+      "skipped": null
+    },
+    {
+      "experiment": "broadcast_join",
+      "variant": "Sort-merge join",
+      "median_s": 2.142,
+      "runs_s": [
+        2.168,
+        2.084,
+        2.142
+      ],
+      "tasks": 409,
+      "shuffle_mb": 76.0,
+      "input_mb": 24.2,
+      "spill_mb": 0.0,
+      "skew_ratio": 291.5,
+      "bytes_skew_ratio": null,
+      "heaviest_stage_tasks": 200,
+      "checks": {
+        "sort_merge_join": true,
+        "broadcast_hash_join": false
+      },
+      "skipped": null
+    },
+    {
+      "experiment": "broadcast_join",
+      "variant": "Broadcast hash join",
+      "median_s": 0.8,
+      "runs_s": [
+        0.8,
+        0.741,
+        0.839
+      ],
+      "tasks": 209,
+      "shuffle_mb": 0.0,
+      "input_mb": 24.2,
+      "spill_mb": 0.0,
+      "skew_ratio": null,
+      "bytes_skew_ratio": null,
+      "heaviest_stage_tasks": 200,
+      "checks": {
+        "sort_merge_join": false,
+        "broadcast_hash_join": true
+      },
+      "skipped": null
+    },
+    {
+      "experiment": "file_layout",
+      "variant": "CSV",
+      "median_s": 3.045,
+      "runs_s": [
+        3.045,
+        3.225,
+        2.854
+      ],
+      "tasks": 6,
+      "shuffle_mb": 0.0,
+      "input_mb": 512.7,
+      "spill_mb": 0.0,
+      "skew_ratio": null,
+      "bytes_skew_ratio": 1.0,
+      "heaviest_stage_tasks": 1,
+      "checks": {
+        "files_read": 4,
+        "partition_filters": false,
+        "pushed_filters": true
+      },
+      "skipped": null
+    },
+    {
+      "experiment": "file_layout",
+      "variant": "Parquet",
+      "median_s": 0.358,
+      "runs_s": [
+        0.358,
+        0.397,
+        0.32
+      ],
+      "tasks": 6,
+      "shuffle_mb": 0.0,
+      "input_mb": 29.6,
+      "spill_mb": 0.0,
+      "skew_ratio": null,
+      "bytes_skew_ratio": 1.0,
+      "heaviest_stage_tasks": 1,
+      "checks": {
+        "files_read": 4,
+        "partition_filters": false,
+        "pushed_filters": true
+      },
+      "skipped": null
+    },
+    {
+      "experiment": "file_layout",
+      "variant": "Parquet partitioned by month",
+      "median_s": 0.105,
+      "runs_s": [
+        0.134,
+        0.089,
+        0.105
+      ],
+      "tasks": 6,
+      "shuffle_mb": 0.0,
+      "input_mb": 2.9,
+      "spill_mb": 0.0,
+      "skew_ratio": null,
+      "bytes_skew_ratio": 1.0,
+      "heaviest_stage_tasks": 1,
+      "checks": {
+        "files_read": 4,
+        "partition_filters": true,
+        "pushed_filters": true
+      },
+      "skipped": null
+    },
+    {
+      "experiment": "small_files",
+      "variant": "Many small files",
+      "median_s": 4.659,
+      "runs_s": [
+        5.169,
+        4.659,
+        4.55
+      ],
+      "tasks": 2002,
+      "shuffle_mb": 0.8,
+      "input_mb": 168.2,
+      "spill_mb": 0.0,
+      "skew_ratio": 1.0,
+      "bytes_skew_ratio": 1.0,
+      "heaviest_stage_tasks": 1,
+      "checks": {
+        "files_read": 2000
+      },
+      "skipped": null
+    },
+    {
+      "experiment": "small_files",
+      "variant": "Compacted (8 files)",
+      "median_s": 0.268,
+      "runs_s": [
+        0.279,
+        0.266,
+        0.268
+      ],
+      "tasks": 58,
+      "shuffle_mb": 0.0,
+      "input_mb": 25.3,
+      "spill_mb": 0.0,
+      "skew_ratio": 1.0,
+      "bytes_skew_ratio": 1.0,
+      "heaviest_stage_tasks": 1,
+      "checks": {
+        "files_read": 8
+      },
+      "skipped": null
+    },
+    {
+      "experiment": "udf",
+      "variant": "Python UDF (row at a time)",
+      "median_s": 6.529,
+      "runs_s": [
+        6.729,
+        6.529,
+        6.518
+      ],
+      "tasks": 6,
+      "shuffle_mb": 0.0,
+      "input_mb": 42.1,
+      "spill_mb": 0.0,
+      "skew_ratio": 1.0,
+      "bytes_skew_ratio": 1.0,
+      "heaviest_stage_tasks": 1,
+      "checks": {
+        "python_eval": true,
+        "arrow_eval": false
+      },
+      "skipped": null
+    },
+    {
+      "experiment": "udf",
+      "variant": "pandas UDF (Arrow batches)",
+      "median_s": 2.258,
+      "runs_s": [
+        2.258,
+        2.331,
+        2.186
+      ],
+      "tasks": 6,
+      "shuffle_mb": 0.0,
+      "input_mb": 42.1,
+      "spill_mb": 0.0,
+      "skew_ratio": 1.0,
+      "bytes_skew_ratio": 1.0,
+      "heaviest_stage_tasks": 1,
+      "checks": {
+        "python_eval": false,
+        "arrow_eval": true
+      },
+      "skipped": null
+    },
+    {
+      "experiment": "udf",
+      "variant": "Built-in expressions",
+      "median_s": 0.365,
+      "runs_s": [
+        0.436,
+        0.365,
+        0.298
+      ],
+      "tasks": 6,
+      "shuffle_mb": 0.0,
+      "input_mb": 42.1,
+      "spill_mb": 0.0,
+      "skew_ratio": 1.0,
+      "bytes_skew_ratio": 1.0,
+      "heaviest_stage_tasks": 1,
+      "checks": {
+        "python_eval": false,
+        "arrow_eval": false
+      },
+      "skipped": null
+    },
+    {
+      "experiment": "shuffle_partitions",
+      "variant": "200 partitions (AQE off)",
+      "median_s": 1.147,
+      "runs_s": [
+        1.206,
+        1.05,
+        1.147
+      ],
+      "tasks": 205,
+      "shuffle_mb": 20.0,
+      "input_mb": 65.8,
+      "spill_mb": 0.0,
+      "skew_ratio": 5.0,
+      "bytes_skew_ratio": 1.1,
+      "heaviest_stage_tasks": 200,
+      "checks": {
+        "coalesced_by_aqe": false
+      },
+      "skipped": null
+    },
+    {
+      "experiment": "shuffle_partitions",
+      "variant": "200 + AQE coalescing",
+      "median_s": 0.926,
+      "runs_s": [
+        0.926,
+        1.041,
+        0.908
+      ],
+      "tasks": 9,
+      "shuffle_mb": 20.0,
+      "input_mb": 65.8,
+      "spill_mb": 0.0,
+      "skew_ratio": 1.2,
+      "bytes_skew_ratio": 1.0,
+      "heaviest_stage_tasks": 4,
+      "checks": {
+        "coalesced_by_aqe": true
+      },
+      "skipped": null
+    },
+    {
+      "experiment": "shuffle_partitions",
+      "variant": "8 partitions (AQE off)",
+      "median_s": 0.902,
+      "runs_s": [
+        0.883,
+        0.902,
+        0.939
+      ],
+      "tasks": 13,
+      "shuffle_mb": 19.8,
+      "input_mb": 65.8,
+      "spill_mb": 0.0,
+      "skew_ratio": 1.0,
+      "bytes_skew_ratio": 1.0,
+      "heaviest_stage_tasks": 8,
+      "checks": {
+        "coalesced_by_aqe": false
+      },
+      "skipped": null
+    },
+    {
+      "experiment": "caching",
+      "variant": "Cheap base: recompute 3x",
+      "median_s": 1.247,
+      "runs_s": [
+        1.514,
+        1.226,
+        1.247
+      ],
+      "tasks": 29,
+      "shuffle_mb": 0.0,
+      "input_mb": 132.5,
+      "spill_mb": 0.0,
+      "skew_ratio": 1.0,
+      "bytes_skew_ratio": 1.0,
+      "heaviest_stage_tasks": 1,
+      "checks": {
+        "in_memory_scan": false
+      },
+      "skipped": null
+    },
+    {
+      "experiment": "caching",
+      "variant": "Cheap base: cache, reuse 3x",
+      "median_s": 2.728,
+      "runs_s": [
+        2.869,
+        2.728,
+        2.716
+      ],
+      "tasks": 25,
+      "shuffle_mb": 0.0,
+      "input_mb": 557.2,
+      "spill_mb": 0.0,
+      "skew_ratio": 1.0,
+      "bytes_skew_ratio": 1.0,
+      "heaviest_stage_tasks": 1,
+      "checks": {
+        "in_memory_scan": true
+      },
+      "skipped": null
+    },
+    {
+      "experiment": "caching",
+      "variant": "Expensive base: recompute 3x",
+      "median_s": 14.596,
+      "runs_s": [
+        15.043,
+        14.596,
+        14.562
+      ],
+      "tasks": 29,
+      "shuffle_mb": 413.3,
+      "input_mb": 230.2,
+      "spill_mb": 0.0,
+      "skew_ratio": 1.0,
+      "bytes_skew_ratio": 1.0,
+      "heaviest_stage_tasks": 4,
+      "checks": {
+        "in_memory_scan": false
+      },
+      "skipped": null
+    },
+    {
+      "experiment": "caching",
+      "variant": "Expensive base: cache, reuse 3x",
+      "median_s": 8.573,
+      "runs_s": [
+        8.813,
+        8.573,
+        8.386
+      ],
+      "tasks": 808,
+      "shuffle_mb": 202.8,
+      "input_mb": 531.5,
+      "spill_mb": 0.0,
+      "skew_ratio": 1.9,
+      "bytes_skew_ratio": 1.1,
+      "heaviest_stage_tasks": 200,
+      "checks": {
+        "in_memory_scan": true
+      },
+      "skipped": null
+    }
+  ]
+}
