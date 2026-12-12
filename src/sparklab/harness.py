@@ -8,6 +8,7 @@ from collections.abc import Callable
 from dataclasses import asdict, dataclass, field
 from pathlib import Path
 
+import pandas as pd  # module level: pandas_udf resolves the 'pd.Series' type hints against module globals
 from pyspark.sql import DataFrame, SparkSession
 
 from .data import Scale
@@ -74,7 +75,6 @@ ARROW_ERROR: list[str] = []
 def arrow_available(spark: SparkSession) -> bool:
     """Pandas UDFs need Arrow in the JVM; Spark 3.5's Arrow does not run on Java 21+. The reason is kept."""
     try:
-        import pandas as pd
         from pyspark.sql.functions import pandas_udf
         from pyspark.sql.types import LongType
 
